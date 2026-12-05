@@ -1,0 +1,1082 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <title>++ ЗАПИСЬ ПЕРСОНАЛА Ο-22 ++</title>
+  <style>
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      background: radial-gradient(circle at top, #1c0b06 0%, #090302 55%, #000 100%);
+      color: #ff6a3d;
+      font-family: "Share Tech Mono", Consolas, "Courier New", monospace;
+      overflow: hidden;
+    }
+
+    /* Эффект старого монитора: строчная развёртка */
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      background:
+        repeating-linear-gradient(
+          to bottom,
+          rgba(0, 0, 0, 0.4) 0px,
+          rgba(0, 0, 0, 0.4) 1px,
+          transparent 2px,
+          transparent 3px
+        );
+      opacity: 0.35;
+      mix-blend-mode: soft-light;
+      z-index: 0;
+    }
+
+    .vignette {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 1;
+      box-shadow:
+        inset 0 0 100px 40px rgba(0, 0, 0, 0.95),
+        inset 0 0 220px 80px rgba(0, 0, 0, 0.9);
+    }
+
+    .scanline {
+      position: fixed;
+      left: 0;
+      right: 0;
+      height: 2px;
+      background: linear-gradient(
+        to bottom,
+        rgba(255, 106, 61, 0),
+        rgba(255, 106, 61, 0.5),
+        rgba(255, 106, 61, 0)
+      );
+      animation: scan 5s linear infinite;
+      pointer-events: none;
+      z-index: 3;
+    }
+
+    @keyframes scan {
+      0%   { top: -2px; }
+      100% { top: 100%; }
+    }
+
+    /* Редкое мерцание экрана */
+    .flicker {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 2;
+      background: rgba(255, 106, 61, 0.02);
+      animation: flicker 7s steps(1, end) infinite;
+    }
+
+    @keyframes flicker {
+      0%, 96%, 100% { opacity: 0; }
+      97% { opacity: 1; }
+      98% { opacity: 0; }
+      99% { opacity: 0.6; }
+    }
+
+    /* === HUD-ОБОЛОЧКА === */
+    .hud-frame {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      height: 100%;
+      box-sizing: border-box;
+      padding: 24px 40px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .hud-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.14em;
+      color: #ffb38a;
+      border-bottom: 1px solid #4a2416;
+      padding-bottom: 6px;
+      margin-bottom: 8px;
+      flex: 0 0 auto;
+    }
+
+    .hud-top-left span:first-child {
+      font-weight: bold;
+    }
+
+    .hud-top-right {
+      display: flex;
+      gap: 16px;
+      align-items: center;
+    }
+
+    .hud-small-label {
+      font-size: 0.65rem;
+      opacity: 0.85;
+    }
+
+    .hud-led {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: radial-gradient(circle, #ff8f5e 0%, #a1401f 70%, #2b0d04 100%);
+      box-shadow: 0 0 8px #ff8f5e;
+    }
+
+    .hud-bottom {
+      border-top: 1px solid #4a2416;
+      padding-top: 6px;
+      margin-top: 8px;
+      font-size: 0.68rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      color: #d97a4a;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      flex: 0 0 auto;
+    }
+
+    .hud-progress-bar {
+      flex: 1;
+      height: 4px;
+      margin: 0 14px;
+      background: #140703;
+      border: 1px solid #45200f;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hud-progress-bar::before {
+      content: "";
+      position: absolute;
+      left: -40%;
+      top: 0;
+      width: 35%;
+      height: 100%;
+      background: linear-gradient(
+        to right,
+        rgba(255, 106, 61, 0),
+        rgba(255, 106, 61, 0.8),
+        rgba(255, 106, 61, 0)
+      );
+      animation: sweep 2.2s linear infinite;
+    }
+
+    @keyframes sweep {
+      0%   { left: -40%; }
+      100% { left: 110%; }
+    }
+
+    .hud-corner {
+      position: fixed;
+      width: 34px;
+      height: 34px;
+      border: 1px solid #6b3018;
+      pointer-events: none;
+      z-index: 2;
+    }
+
+    .hud-corner.tl { top: 10px; left: 10px; border-right: none; border-bottom: none; }
+    .hud-corner.tr { top: 10px; right: 10px; border-left: none; border-bottom: none; }
+    .hud-corner.bl { bottom: 10px; left: 10px; border-right: none; border-top: none; }
+    .hud-corner.br { bottom: 10px; right: 10px; border-left: none; border-top: none; }
+
+    /* === ОКНО ТЕРМИНАЛА === */
+    #terminal-frame {
+      position: relative;
+      margin: 8px auto;
+      max-width: 1100px;
+      width: 100%;
+      flex: 1 1 auto;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      box-shadow:
+        0 0 0 2px #2b130a,
+        0 0 0 4px #6b3b22,
+        0 0 28px #000;
+      background: #070302;
+      border-radius: 4px;
+    }
+
+    .frame-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 14px;
+      border-bottom: 1px solid #431d0d;
+      background: linear-gradient(to right, #130703, #1d0d05);
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: #ffb38a;
+      flex: 0 0 auto;
+    }
+
+    .frame-header-left span:first-child {
+      font-weight: bold;
+    }
+
+    .frame-header-right {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+    }
+
+    .status-led {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: radial-gradient(circle, #ff8f5e 0%, #a1401f 70%, #2b0d04 100%);
+      box-shadow: 0 0 6px #ff8f5e;
+    }
+
+    /* Бегущая бинарная строка под заголовком */
+    .binary-ticker {
+      overflow: hidden;
+      white-space: nowrap;
+      border-bottom: 1px solid #2b130a;
+      font-size: 0.58rem;
+      letter-spacing: 0.28em;
+      color: #7a3a1d;
+      padding: 3px 0;
+      user-select: none;
+      flex: 0 0 auto;
+    }
+
+    .binary-ticker span {
+      display: inline-block;
+      padding-left: 100%;
+      animation: ticker 40s linear infinite;
+    }
+
+    @keyframes ticker {
+      0%   { transform: translateX(0); }
+      100% { transform: translateX(-100%); }
+    }
+
+    /* Корпус: меню слева + вывод справа */
+    .terminal-body {
+      display: flex;
+      flex: 1 1 auto;
+      min-height: 0;
+    }
+
+    /* === МЕНЮ РАЗДЕЛОВ === */
+    .section-menu {
+      flex: 0 0 240px;
+      border-right: 1px solid #431d0d;
+      background: linear-gradient(to bottom, #0e0502, #070302);
+      padding: 14px 0;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .menu-title {
+      font-size: 0.6rem;
+      text-transform: uppercase;
+      letter-spacing: 0.2em;
+      color: #a1552f;
+      padding: 0 16px 10px 16px;
+      border-bottom: 1px solid #2b130a;
+      margin-bottom: 8px;
+    }
+
+    .menu-item {
+      display: block;
+      width: 100%;
+      box-sizing: border-box;
+      text-align: left;
+      background: transparent;
+      border: none;
+      border-left: 3px solid transparent;
+      color: #c96a3d;
+      font-family: inherit;
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      padding: 9px 16px;
+      cursor: pointer;
+      transition: background 0.15s, color 0.15s;
+    }
+
+    .menu-item:hover {
+      background: rgba(255, 106, 61, 0.08);
+      color: #ffb38a;
+    }
+
+    .menu-item.active {
+      border-left-color: #ff6a3d;
+      background: rgba(255, 106, 61, 0.12);
+      color: #ffc6a3;
+      text-shadow: 0 0 4px rgba(255, 106, 61, 0.6);
+    }
+
+    .menu-item .menu-num {
+      opacity: 0.6;
+      margin-right: 8px;
+    }
+
+    .menu-footer {
+      margin-top: auto;
+      padding: 10px 16px 0 16px;
+      border-top: 1px solid #2b130a;
+      font-size: 0.56rem;
+      letter-spacing: 0.16em;
+      color: #7a3a1d;
+      text-transform: uppercase;
+      line-height: 1.8;
+    }
+
+    /* === ОБЛАСТЬ ВЫВОДА === */
+    .output-area {
+      flex: 1 1 auto;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      background: radial-gradient(circle at top left, #1a0a04 0%, #050202 70%);
+    }
+
+    .output-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      padding: 12px 20px 8px 20px;
+      border-bottom: 1px solid #431d0d;
+      flex: 0 0 auto;
+    }
+
+    .output-title {
+      font-size: 0.95rem;
+      font-weight: bold;
+      text-transform: uppercase;
+      letter-spacing: 0.14em;
+      color: #ffc6a3;
+      text-shadow: 0 0 5px rgba(255, 106, 61, 0.5);
+    }
+
+    .output-meta {
+      font-size: 0.62rem;
+      text-transform: uppercase;
+      letter-spacing: 0.14em;
+      color: #a1552f;
+    }
+
+    #output-scroll {
+      flex: 1 1 auto;
+      overflow-y: auto;
+      padding: 16px 20px 20px 20px;
+      scrollbar-width: thin;
+      scrollbar-color: #6b3018 #0e0502;
+    }
+
+    #output-scroll::-webkit-scrollbar {
+      width: 8px;
+    }
+
+    #output-scroll::-webkit-scrollbar-track {
+      background: #0e0502;
+    }
+
+    #output-scroll::-webkit-scrollbar-thumb {
+      background: #6b3018;
+      border-radius: 4px;
+    }
+
+    #output {
+      white-space: pre-wrap;
+      font-size: 0.88rem;
+      line-height: 1.45;
+      color: #ff6a3d;
+      text-shadow: 0 0 3px rgba(255, 106, 61, 0.55);
+      word-wrap: break-word;
+    }
+
+    .caret {
+      display: inline-block;
+      width: 9px;
+      height: 1.05em;
+      background: #ff6a3d;
+      margin-left: 2px;
+      transform: translateY(2px);
+      box-shadow: 0 0 6px #ff6a3d;
+      animation: blink 1s steps(1, end) infinite;
+      vertical-align: text-bottom;
+    }
+
+    @keyframes blink {
+      50% { opacity: 0; }
+    }
+
+    .skip-hint {
+      flex: 0 0 auto;
+      padding: 6px 20px 10px 20px;
+      font-size: 0.6rem;
+      text-transform: uppercase;
+      letter-spacing: 0.16em;
+      color: #7a3a1d;
+      border-top: 1px solid #2b130a;
+    }
+
+    /* Печать Опус Машина */
+    .cog-sigil {
+      position: absolute;
+      right: 30px;
+      bottom: 52px;
+      border: 1px solid #ff6a3d;
+      padding: 6px 12px 4px;
+      font-size: 0.68rem;
+      transform: rotate(-6deg);
+      text-transform: uppercase;
+      letter-spacing: 0.18em;
+      opacity: 0.7;
+      color: #ffc6a3;
+      background: rgba(0, 0, 0, 0.85);
+      box-shadow: 0 0 12px rgba(255, 106, 61, 0.35);
+      text-align: center;
+      pointer-events: none;
+      z-index: 5;
+    }
+
+    .cog-sigil::before {
+      content: "⚙ АДЕПТУС МЕХАНИКУС ⚙";
+      display: block;
+      font-size: 0.56rem;
+      letter-spacing: 0.16em;
+      opacity: 0.8;
+      margin-bottom: 2px;
+    }
+
+    /* === СТАРТОВЫЙ ОВЕРЛЕЙ (активация звука) === */
+    .start-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background: rgba(0, 0, 0, 0.92);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      color: #ffc6a3;
+    }
+
+    .start-overlay-inner {
+      border: 2px solid rgba(255, 106, 61, 0.6);
+      padding: 28px 36px;
+      max-width: 540px;
+      text-align: center;
+      background: rgba(16, 7, 3, 0.96);
+      box-shadow: 0 0 40px rgba(255, 106, 61, 0.25);
+    }
+
+    .start-title {
+      font-size: 0.95rem;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      margin-bottom: 14px;
+      text-shadow: 0 0 5px rgba(255, 106, 61, 0.6);
+    }
+
+    .start-text {
+      font-size: 0.85rem;
+      line-height: 1.5;
+      margin-bottom: 18px;
+      opacity: 0.9;
+    }
+
+    .start-hint {
+      font-size: 0.72rem;
+      opacity: 0.7;
+      margin-bottom: 18px;
+    }
+
+    .start-button {
+      padding: 10px 26px;
+      font-family: inherit;
+      font-size: 0.8rem;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      border: 1px solid #ff6a3d;
+      background: transparent;
+      color: #ff6a3d;
+      cursor: pointer;
+      text-shadow: 0 0 4px rgba(255, 106, 61, 0.8);
+    }
+
+    .start-button:hover {
+      background: rgba(32, 12, 5, 0.9);
+      box-shadow: 0 0 12px rgba(255, 106, 61, 0.7);
+    }
+
+    .start-overlay.hidden {
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.4s ease-out;
+    }
+
+    @media (max-width: 860px) {
+      .hud-frame {
+        padding: 14px 10px;
+      }
+      .terminal-body {
+        flex-direction: column;
+      }
+      .section-menu {
+        flex: 0 0 auto;
+        flex-direction: row;
+        flex-wrap: wrap;
+        border-right: none;
+        border-bottom: 1px solid #431d0d;
+        padding: 6px;
+      }
+      .menu-title, .menu-footer {
+        display: none;
+      }
+      .menu-item {
+        width: auto;
+        border-left: none;
+        border-bottom: 2px solid transparent;
+        padding: 6px 10px;
+        font-size: 0.68rem;
+      }
+      .menu-item.active {
+        border-left: none;
+        border-bottom-color: #ff6a3d;
+      }
+      .cog-sigil {
+        display: none;
+      }
+      .hud-corner {
+        width: 22px;
+        height: 22px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="vignette"></div>
+  <div class="scanline"></div>
+  <div class="flicker"></div>
+
+  <!-- Угловые рамки -->
+  <div class="hud-corner tl"></div>
+  <div class="hud-corner tr"></div>
+  <div class="hud-corner bl"></div>
+  <div class="hud-corner br"></div>
+
+  <!-- Стартовый оверлей -->
+  <div id="startOverlay" class="start-overlay">
+    <div class="start-overlay-inner">
+      <div class="start-title">++ ЗАПИСЬ ПЕРСОНАЛА · ПОДТВЕРЖДЕНИЕ ДОПУСКА ++</div>
+      <div class="start-text">
+        Для вывода записи на экран и пробуждения вокс-духа терминала<br>
+        подтвердите допуск нажатием любой клавиши или кнопки.
+      </div>
+      <div class="start-hint">
+        РЕКОМЕНДАЦИЯ: УМЕРЕННАЯ ГРОМКОСТЬ ВОКС-КАНАЛА.
+      </div>
+      <button id="startButton" class="start-button">
+        ИНИЦИИРОВАТЬ ВЫВОД
+      </button>
+    </div>
+  </div>
+
+  <div class="hud-frame">
+    <!-- ВЕРХНЯЯ HUD-ПАНЕЛЬ -->
+    <div class="hud-top">
+      <div class="hud-top-left">
+        <span>АДЕПТУС МЕХАНИКУС</span>
+        <span style="margin-left:14px;">АРХИВ КУЗНИЦЫ · ЗАПИСЬ № AM-Ο-22-0474</span>
+      </div>
+      <div class="hud-top-right">
+        <span class="hud-small-label">СУБЪЕКТ: ТЕХНОАКОЛИТ БОЭЦИЙ Ο-22</span>
+        <span class="hud-small-label">СТАТУС: АКТИВНЫЙ</span>
+        <div class="hud-led"></div>
+      </div>
+    </div>
+
+    <!-- ЦЕНТРАЛЬНОЕ ОКНО-ТЕРМИНАЛ -->
+    <div id="terminal-frame">
+      <div class="frame-header">
+        <div class="frame-header-left">
+          <span>⚙ ОПУС МАШИНА</span>
+          <span style="margin-left:12px;">ЗАПИСЬ ПЕРСОНАЛА</span>
+        </div>
+        <div class="frame-header-right">
+          <span>ДУХ МАШИНЫ: УМИРОТВОРЁН</span>
+          <div class="status-led"></div>
+        </div>
+      </div>
+
+      <div class="binary-ticker">
+        <span>01001111 00110010 00110010 · ПЛОТЬ СЛАБА · 01001111 01001101 01001110 01001001 01010011 01010011 01001001 01000001 01001000 · ЗНАНИЕ ЕСТЬ СИЛА · 01001101 01000101 01000011 01001000 · ОМНИССИЯ ХРАНИТ · 00000001 00000000 00000001 00000000 ·&nbsp;</span>
+      </div>
+
+      <div class="cog-sigil">
+        ЗАВЕРЕНО АРХИВАРИУСОМ
+      </div>
+
+      <div class="terminal-body">
+        <!-- МЕНЮ РАЗДЕЛОВ -->
+        <aside class="section-menu">
+          <div class="menu-title">&gt; ДИРЕКТОРИИ ЗАПИСИ</div>
+          <button class="menu-item active" data-section="ident"><span class="menu-num">01</span>ИДЕНТИФИКАЦИЯ</button>
+          <button class="menu-item" data-section="augmetics"><span class="menu-num">02</span>АУГМЕТИКА</button>
+          <button class="menu-item" data-section="service"><span class="menu-num">03</span>ПОСЛУЖНЫЕ ЗАПИСИ</button>
+          <button class="menu-item" data-section="doctrine"><span class="menu-num">04</span>ДОКТРИНЫ И ОБРЯДЫ</button>
+          <button class="menu-item" data-section="purity"><span class="menu-num">05</span>ПРОВЕРКА ЧИСТОТЫ</button>
+          <button class="menu-item" data-section="bio"><span class="menu-num">06</span>БИОГРАФИЯ</button>
+          <div class="menu-footer">
+            ШИФР: ЛИНГВА-ТЕХНИС<br>
+            ДОПУСК: ЕПСИЛОН<br>
+            ⚙ 01001111-22 ⚙
+          </div>
+        </aside>
+
+        <!-- ОБЛАСТЬ ВЫВОДА -->
+        <div class="output-area">
+          <div class="output-header">
+            <div class="output-title" id="outputTitle">ИДЕНТИФИКАЦИЯ</div>
+            <div class="output-meta" id="outputMeta">ПРОТОКОЛ 01-ИДЕНТ · ПЕРВИЧНАЯ ЗАПИСЬ</div>
+          </div>
+          <div id="output-scroll">
+            <div id="output"></div><span class="caret" id="caret"></span>
+          </div>
+          <div class="skip-hint">&gt; ЩЕЛЧОК ПО ЭКРАНУ — УСКОРЕННЫЙ ВЫВОД ЗАПИСИ</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- НИЖНЯЯ HUD-ПАНЕЛЬ -->
+    <div class="hud-bottom">
+      <span>ЛОГ: ПРОСМОТР ЗАПИСИ Ο-22</span>
+      <div class="hud-progress-bar"></div>
+      <span>ВО СЛАВУ ОМНИССИИ</span>
+    </div>
+  </div>
+
+  <!-- ============ ДАННЫЕ РАЗДЕЛОВ ============ -->
+  <script type="text/plain" id="data-ident" data-title="ИДЕНТИФИКАЦИЯ" data-meta="ПРОТОКОЛ 01-ИДЕНТ · ПЕРВИЧНАЯ ЗАПИСЬ">
+++ ЗАПИСЬ ПЕРСОНАЛА АДЕПТУС МЕХАНИКУС ++
+++ КЛАССИФИКАЦИЯ: СЛУЖЕБНАЯ · ДОПУСК ЕПСИЛОН И ВЫШЕ ++
+
+Имя-обозначение: БОЭЦИЙ ОМИКРОН-22
+Краткий идентификатор: Ο-22
+Бинарная сигнатура: 01001111-00110010-00110010
+Ранг: ТЕХНОАКОЛИТ (ПЕРВАЯ СТУПЕНЬ СЛУЖЕНИЯ)
+Специализация: НЕ ПРИСВОЕНА · ОБУЧЕНИЕ ПРОДОЛЖАЕТСЯ
+
+Кузница приписки: Мир-Кузница Металлика, Сегментум Обскурус
+Сектор происхождения: Ярус-Мануфакторум 7-Гамма, жилой блок Ο
+Партия послушников: ОМИКРОН, НОМЕР В ПАРТИИ — 22
+
+Куратор: Магос Эксплоратор Θ-Виктрикс-9
+Приписан к: Разведывательно-восстановительная когорта «Феррум Квест»
+
+Возраст: 19 стандартных лет
+Процент аугметизации: 4.7%
+Уровень допуска к ноосфере: ЕПСИЛОН (НИЗШИЙ)
+Владение Лингва-Технис: НАЧАЛЬНЫЙ УРОВЕНЬ, КАНТИКА ПЕРВОГО КРУГА
+
+Текущий статус: АКТИВНЫЙ
+Местонахождение: ПО МЕСТУ СЛУЖЕНИЯ КОГОРТЫ · УТОЧНЯЕТСЯ
+
+++ ПЛОТЬ СЛАБА. МАШИНА ВЕЧНА. ++
+  </script>
+
+  <script type="text/plain" id="data-augmetics" data-title="АУГМЕТИКА" data-meta="ПРОТОКОЛ 02-АУГМ · РЕЕСТР БЛАГОСЛОВЕННОГО ЖЕЛЕЗА">
+++ РЕЕСТР АУГМЕТИЧЕСКИХ УЛУЧШЕНИЙ СУБЪЕКТА Ο-22 ++
+
+Общий процент замещения плоти: 4.7%
+Отторжения благословенного железа: НЕ ЗАФИКСИРОВАНЫ
+Ритуалы умиротворения духов имплантатов: ПРОВЕДЕНЫ В ПОЛНОМ ОБЪЁМЕ
+
+УСТАНОВЛЕННЫЕ АУГМЕТИКИ:
+
+[01] Черепной интерфейсный разъём МИУ (модель «Пуритас-III», учебная)
+     Дата установки: 2 221 021.M42
+     Расположение: затылочная кость, правая сторона
+     Назначение: прямое сопряжение с когитаторами и обучающими машинами
+     Состояние: ФУНКЦИОНИРУЕТ В ПРЕДЕЛАХ НОРМЫ
+     Примечание: дух имплантата спокоен; субъект проводит обряды смазки без напоминаний.
+
+[02] Вокс-имплантат гортанный (базовый, одноканальный)
+     Дата установки: 2 240 021.M42
+     Назначение: передача бинарной кантики и служебных сообщений
+     Состояние: ФУНКЦИОНИРУЕТ В ПРЕДЕЛАХ НОРМЫ
+     Примечание: зафиксировано избыточно частое использование канала для вопросов наставникам.
+
+[03] Подкожное идентификационное электро-клеймо (клеймо кузницы)
+     Дата установки: 2 112 021.M42
+     Расположение: левое запястье
+     Назначение: идентификация, допуск в мастерские первого круга
+     Состояние: ФУНКЦИОНИРУЕТ В ПРЕДЕЛАХ НОРМЫ
+
+ОДОБРЕННЫЕ К УСТАНОВКЕ:
+
+[04] Учебный механодендрит (один манипулятор, крепление плечевое)
+     Статус: ОДОБРЕНО КУРАТОРОМ · ОЖИДАЕТ ОЧЕРЕДИ В ХИРУРГЕНИУМЕ КУЗНИЦЫ
+     Примечание: субъект подал прошение об ускорении очереди. Отклонено. Повторное прошение. Отклонено.
+
+[05] Оптический аугметический блок (правый глаз, стандарт «Окулюс-Минорис»)
+     Статус: ПРОШЕНИЕ ПОДАНО · НА РАССМОТРЕНИИ
+     Примечание: биологический глаз субъекта полностью функционален. Прошение мотивировано
+     «стремлением к совершенству». Рассмотрение отложено до присвоения специализации.
+
+++ ЖЕЛЕЗО — ДАР ОМНИССИИ. ПЛОТЬ — ЛИШЬ ВРЕМЕННЫЙ СОСУД. ++
+  </script>
+
+  <script type="text/plain" id="data-service" data-title="ПОСЛУЖНЫЕ ЗАПИСИ" data-meta="ПРОТОКОЛ 03-СЛУЖ · ХРОНИКА СЛУЖЕНИЯ">
+++ ХРОНИКА СЛУЖЕНИЯ СУБЪЕКТА Ο-22 ++
+++ ЗАПИСЬ ВЕДЁТСЯ С МОМЕНТА ПОСВЯЩЕНИЯ ++
+
+[001] Дата: 2 098 021.M42
+      Статус: ПОСЛУШНИК
+      Завершил полный цикл испытаний партии ОМИКРОН. По итогам Испытания Терпеливого Железа
+      показал результат выше среднего по партии. Рекомендован к посвящению в техноаколиты
+      решением Логиса-Экзаменатора 77-Бета.
+
+[002] Дата: 2 112 021.M42
+      Статус: ПОСЛУШНИК
+      Прошёл обряд Первого Клейма. Получил подкожное идентификационное электро-клеймо и имя-обозначение
+      БОЭЦИЙ в честь Архимагоса Боэция Металликанского, согласно реестру имён кузницы.
+
+[003] Дата: 2 198 021.M42
+      Статус: ТЕХНОАКОЛИТ
+      Посвящён в техноаколиты. Принёс Клятвы Служения перед ликом Омниссии в Храме-Мануфакторуме
+      яруса 7-Гамма. Распределён в обучающий контур Магоса Эксплоратора Θ-Виктрикс-9.
+
+[004] Дата: 2 221 021.M42
+      Статус: ТЕХНОАКОЛИТ
+      Установлен черепной интерфейсный разъём МИУ. Период адаптации пройден за 11 стандартных
+      суток при норме в 20. Отмечена высокая совместимость нервной ткани с благословенным железом.
+
+[005] Дата: 2 260 021.M42
+      Статус: ТЕХНОАКОЛИТ
+      Первое самостоятельное служение: обслуживание ритуальных сервиторов грузового дока 7-Гамма-12.
+      За 30 суток служения не допустил ни одного пробуждения гневного духа машины.
+      Отмечен благодарственной записью Техножреца-Смотрителя дока.
+
+[006] Дата: 2 301 021.M42
+      Статус: ТЕХНОАКОЛИТ
+      При плановом обходе обнаружил скрытую деградацию логического ядра когитатора учётного
+      контура дока. Самостоятельно провёл Обряд Умиротворения и малый ремонт, предотвратив
+      потерю учётных данных за 200 лет. Действовал в пределах дозволенных обрядов.
+      Куратором Θ-Виктрикс-9 внесена отметка: «ПЕРСПЕКТИВЕН. НАБЛЮДАТЬ.»
+
+[007] Дата: 2 344 021.M42
+      Статус: ТЕХНОАКОЛИТ
+      Приказом куратора включён в состав разведывательно-восстановительной когорты «Феррум Квест»
+      в качестве младшего технического служителя. Цель когорты: обследование и восстановление
+      утраченных реликвий технологии в зоне ответственности кузницы.
+
+[008] Дата: 2 350 021.M42
+      Статус: ТЕХНОАКОЛИТ
+      Отбыл с когортой к месту служения. Запись продолжается.
+
+++ КОНЕЦ ТЕКУЩЕЙ ХРОНИКИ · ОЖИДАЮТСЯ НОВЫЕ ЗАПИСИ ++
+  </script>
+
+  <script type="text/plain" id="data-doctrine" data-title="ДОКТРИНЫ И ОБРЯДЫ" data-meta="ПРОТОКОЛ 04-ДОКТ · ДОЗВОЛЕННЫЕ ЗНАНИЯ">
+++ РЕЕСТР ОСВОЕННЫХ ДОКТРИН И ОБРЯДОВ СУБЪЕКТА Ο-22 ++
+
+ОБРЯДЫ ПЕРВОГО КРУГА (ОСВОЕНЫ ПОЛНОСТЬЮ):
+ — Ритуал Пробуждения Духа Машины (малые механизмы)
+ — Литания Зажигания
+ — Благословение Смазки и Священных Масел
+ — Обряд Умиротворения Гневного Духа (когитаторы до 3-го класса)
+ — Литания Точного Попадания (теоретический курс)
+ — Погребальный Обряд Невосстановимого Механизма
+
+ОБРЯДЫ ВТОРОГО КРУГА (В ПРОЦЕССЕ ОСВОЕНИЯ):
+ — Кантика Сопряжения через МИУ — ДОПУЩЕН К ПРАКТИКЕ
+ — Обряд Извлечения Реликвии — ТЕОРЕТИЧЕСКИЙ КУРС
+ — Ритуал Освящения Полевого Ремонта — ТЕОРЕТИЧЕСКИЙ КУРС
+
+ТЕХНИЧЕСКИЕ НАВЫКИ:
+ — Обслуживание сервиторов общего назначения: ДОЗВОЛЕНО, БЕЗ НАДЗОРА
+ — Обслуживание сервочерепов: ДОЗВОЛЕНО, БЕЗ НАДЗОРА
+ — Ремонт когитаторов 1–3 класса: ДОЗВОЛЕНО, ПОД НАДЗОРОМ
+ — Работа с вокс-оборудованием: ДОЗВОЛЕНО, БЕЗ НАДЗОРА
+ — Полевое обслуживание лазерного оружия: ДОЗВОЛЕНО, ПОД НАДЗОРОМ
+ — Доступ к архивам кузницы: ТОЛЬКО ОТКРЫТЫЕ ДИРЕКТОРИИ ДОПУСКА ЕПСИЛОН
+
+ЛИНГВА-ТЕХНИС:
+ — Бинарная кантика первого круга: СВОБОДНОЕ ВЛАДЕНИЕ
+ — Бинарная кантика второго круга: ПОНИМАНИЕ БЕЗ ПРАВА ПЕРЕДАЧИ
+ — Техна-Лингва (письменная): НАЧАЛЬНЫЙ УРОВЕНЬ
+
+ВООРУЖЕНИЕ (ДОЗВОЛЕННОЕ):
+ — Лазпистолет образца кузницы: ВЫДАН · АТТЕСТАЦИЯ ПРОЙДЕНА
+ — Силовой инструмент-разрядник: ВЫДАН · УЧЕБНАЯ МОДЕЛЬ
+
+++ ЗНАНИЕ ЕСТЬ СИЛА. ОХРАНЯЙ ЕГО ХОРОШО. ++
+  </script>
+
+  <script type="text/plain" id="data-purity" data-title="ПРОВЕРКА ЧИСТОТЫ" data-meta="ПРОТОКОЛ 05-ЧИСТ · ОТЧЁТ О ПРИВЕРЖЕННОСТИ КУЛЬТУ">
+++ ОТЧЁТ О ПРОВЕРКЕ ЧИСТОТЫ ВЕРЫ СУБЪЕКТА Ο-22 ++
+++ ПРОВЕРКА ПРОВЕДЕНА ОРДО НАДЗОРА КУЗНИЦЫ ++
+
+Приверженность Культу Механикус: ПОДТВЕРЖДЕНА
+Признаки техноереси: НЕ ВЫЯВЛЕНЫ
+Признаки поклонения ложным машинам: НЕ ВЫЯВЛЕНЫ
+Несанкционированные модификации: НЕ ВЫЯВЛЕНЫ
+Контакты с ксенотехнологиями: НЕ ЗАФИКСИРОВАНЫ
+
+РЕЗУЛЬТАТЫ ГЛУБИННОГО ОПРОСА:
+ — Шестнадцать Всеобщих Законов: воспроизводит без запинки, трактует верно.
+ — Символ веры Омниссии: воспроизводит с должным рвением.
+ — Отношение к плоти: должное презрение в пределах нормы для первой ступени.
+
+ОСОБЫЕ ОТМЕТКИ НАБЛЮДАТЕЛЕЙ:
+ — Субъект задаёт избыточное количество вопросов. Частота вопросов превышает средний
+   показатель партии ОМИКРОН в 3.1 раза. Содержание вопросов: дозволенное.
+   Классифицировано как ПРИЕМЛЕМОЕ РВЕНИЕ К ЗНАНИЮ.
+ — Зафиксирована привычка субъекта благодарить машины после завершения работы с ними.
+   Доктринального запрета не выявлено. Наблюдение продолжается.
+ — Субъект проявляет нетерпение в вопросах аугметизации. Рекомендовано наставническое
+   внушение о добродетели терпения. Внушение проведено. Эффект: ЧАСТИЧНЫЙ.
+
+ЗАКЛЮЧЕНИЕ:
+Субъект Ο-22 признан ЧИСТЫМ. Ограничений на служение не накладывается.
+Следующая плановая проверка: по возвращении когорты «Феррум Квест».
+
+Проверку провёл: Техно-Экзорцист 2-й ступени ИГНИС-ВОКС-88
+Заверено: Архимагос-Архивариус кузницы Металлика
+
+++ ОМНИССИЯ ВИДИТ ВСЁ. ОМНИССИЯ ЗНАЕТ ВСЁ. ++
+  </script>
+
+  <script type="text/plain" id="data-bio" data-title="БИОГРАФИЯ" data-meta="ПРОТОКОЛ 06-БИОГ · ЖИЗНЕОПИСАНИЕ СУБЪЕКТА">
+++ ЖИЗНЕОПИСАНИЕ СУБЪЕКТА Ο-22 ++
+++ СОСТАВЛЕНО АРХИВАРИУСОМ ОБУЧАЮЩЕГО КОНТУРА ++
+
+Субъект, впоследствии получивший имя-обозначение БОЭЦИЙ ОМИКРОН-22, рождён на Мире-Кузнице
+Металлика в семье рабочих мануфакторума яруса 7-Гамма. Двадцать второй ребёнок, переданный
+в партию послушников ОМИКРОН в год набора 019.M42, — отсюда номер в обозначении.
+
+С ранних лет субъект проявлял нехарактерную для низших ярусов тягу к пониманию устройства
+механизмов, а не только к их обслуживанию. В возрасте 9 стандартных лет был замечен
+Техножрецом-Смотрителем за самовольной разборкой вышедшего из строя лумен-шара.
+Вместо наказания был внесён в список кандидатов в послушники: разборка была выполнена
+в верной ритуальной последовательности, которую субъект воспроизвёл, наблюдая за работой
+старших служителей.
+
+В партии послушников ОМИКРОН не выделялся силой или скоростью, однако стабильно превосходил
+сверстников в запоминании литаний и диагностике неисправностей на слух. Инструкторский состав
+отмечал: «Субъект слышит машину прежде, чем видит её.»
+
+Характерные особенности:
+ — Выраженное почтение к духам машин, превышающее формальные требования обрядов.
+ — Склонность задавать вопросы о причинах, а не только о порядке действий.
+   Классифицировано как допустимое рвение; при углублении — подлежит коррекции.
+ — Стремление к скорейшей аугметизации, опережающее положенный ступени темп.
+ — В общении с людьми сдержан; в общении с машинами, по отзывам наставников,
+   «неуместно сердечен».
+
+Прогноз обучающего контура:
+При сохранении текущей динамики субъект способен достичь ранга Техножреца в срок
+меньше среднего по партии. Вероятные пути специализации: Лексмеханик, Энгинсир,
+при должном развитии — путь Эксплоратора вслед за куратором.
+
+Запись не окончена. Служение продолжается.
+
+++ ОТ ПЛОТИ — К ЖЕЛЕЗУ. ОТ ЖЕЛЕЗА — К СОВЕРШЕНСТВУ. ++
+  </script>
+
+  <!-- ============ ЛОГИКА ТЕРМИНАЛА ============ -->
+  <script>
+    // ======== ВОКС-ДУХ (ЗВУК ЧЕРЕЗ WEB AUDIO) ========
+    let audioCtx = null;
+    let soundEnabled = false;
+
+    function initAudio() {
+      if (!audioCtx) {
+        try {
+          audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        } catch (e) {
+          audioCtx = null;
+        }
+      }
+      if (audioCtx && audioCtx.state === "suspended") {
+        audioCtx.resume();
+      }
+    }
+
+    // Короткий машинный блип при печати
+    let lastBlip = 0;
+    function playBlip() {
+      if (!soundEnabled || !audioCtx) return;
+      const now = performance.now();
+      if (now - lastBlip < 34) return; // ограничение частоты
+      lastBlip = now;
+
+      const t = audioCtx.currentTime;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = "square";
+      osc.frequency.value = 520 + Math.random() * 260;
+      gain.gain.setValueAtTime(0.025, t);
+      gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.03);
+      osc.connect(gain).connect(audioCtx.destination);
+      osc.start(t);
+      osc.stop(t + 0.035);
+    }
+
+    // Подтверждающий сигнал при смене раздела
+    function playConfirm() {
+      if (!soundEnabled || !audioCtx) return;
+      const t = audioCtx.currentTime;
+      [392, 587].forEach((freq, i) => {
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = "square";
+        osc.frequency.value = freq;
+        gain.gain.setValueAtTime(0.03, t + i * 0.07);
+        gain.gain.exponentialRampToValueAtTime(0.0001, t + i * 0.07 + 0.09);
+        osc.connect(gain).connect(audioCtx.destination);
+        osc.start(t + i * 0.07);
+        osc.stop(t + i * 0.07 + 0.1);
+      });
+    }
+
+    // ======== ПЕЧАТЬ РАЗДЕЛОВ ========
+    const outputEl = document.getElementById("output");
+    const outputScroll = document.getElementById("output-scroll");
+    const caretEl = document.getElementById("caret");
+    const outputTitle = document.getElementById("outputTitle");
+    const outputMeta = document.getElementById("outputMeta");
+    const menuItems = document.querySelectorAll(".menu-item");
+
+    const typeSpeed = 3;
+    const typeJitter = 14;
+    const charsPerStep = 3;
+
+    let currentSectionId = null;
+    let typingTimer = null;
+    let fullText = "";
+    let charIndex = 0;
+    const seenSections = new Set();
+
+    function getSectionText(id) {
+      const el = document.getElementById("data-" + id);
+      if (!el) return { text: "", title: "", meta: "" };
+      // убираем общий отступ и крайние пустые строки
+      const raw = el.textContent.replace(/^\n+/, "").replace(/\s+$/, "");
+      return {
+        text: raw,
+        title: el.dataset.title || "",
+        meta: el.dataset.meta || ""
+      };
+    }
+
+    function stopTyping() {
+      if (typingTimer) {
+        clearTimeout(typingTimer);
+        typingTimer = null;
+      }
+    }
+
+    function finishTyping() {
+      stopTyping();
+      outputEl.textContent = fullText;
+      charIndex = fullText.length;
+      caretEl.style.display = "inline-block";
+      if (currentSectionId) seenSections.add(currentSectionId);
+      outputScroll.scrollTop = outputScroll.scrollHeight;
+    }
+
+    function typeStep() {
+      if (charIndex >= fullText.length) {
+        finishTyping();
+        return;
+      }
+
+      charIndex = Math.min(charIndex + charsPerStep, fullText.length);
+      outputEl.textContent = fullText.slice(0, charIndex);
+      playBlip();
+
+      // автопрокрутка вниз во время печати
+      outputScroll.scrollTop = outputScroll.scrollHeight;
+
+      const jitter = Math.random() * typeJitter;
+      typingTimer = setTimeout(typeStep, typeSpeed + jitter);
+    }
+
+    function showSection(id) {
+      if (id === currentSectionId) return;
+      stopTyping();
+      currentSectionId = id;
+
+      const { text, title, meta } = getSectionText(id);
+      fullText = text;
+      outputTitle.textContent = title;
+      outputMeta.textContent = meta;
+      outputScroll.scrollTop = 0;
+
+      menuItems.forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.section === id);
+      });
+
+      playConfirm();
+
+      if (seenSections.has(id)) {
+        // уже просмотрено — мгновенный вывод
+        outputEl.textContent = fullText;
+        charIndex = fullText.length;
+        caretEl.style.display = "inline-block";
+      } else {
+        outputEl.textContent = "";
+        charIndex = 0;
+        caretEl.style.display = "inline-block";
+        typingTimer = setTimeout(typeStep, 300);
+      }
+    }
+
+    menuItems.forEach(btn => {
+      btn.addEventListener("click", () => {
+        initAudio();
+        showSection(btn.dataset.section);
+      });
+    });
+
+    // Щелчок по области вывода — ускоренный показ
+    outputScroll.addEventListener("click", () => {
+      if (typingTimer) {
+        finishTyping();
+      }
+    });
+
+    // ======== СТАРТОВЫЙ ОВЕРЛЕЙ ========
+    const startOverlay = document.getElementById("startOverlay");
+    const startButton = document.getElementById("startButton");
+    let started = false;
+
+    function beginExperience() {
+      if (started) return;
+      started = true;
+      initAudio();
+      soundEnabled = true;
+      startOverlay.classList.add("hidden");
+      showSection("ident");
+    }
+
+    startButton.addEventListener("click", beginExperience);
+    window.addEventListener("keydown", (e) => {
+      if (!started) beginExperience();
+    });
+    startOverlay.addEventListener("mousedown", (e) => {
+      if (!started) beginExperience();
+    });
+  </script>
+</body>
+</html>
